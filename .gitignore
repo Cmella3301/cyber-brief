@@ -1,0 +1,15 @@
+# Node modules
+node_modules/
+package-lock.json
+
+# Local databases
+data/
+*.db
+*.db-journal
+
+# Logs
+*.log
+
+# IDE files
+.vscode/
+.DS_Store

@@ -1,0 +1,10 @@
+version: '3.8'
+services:
+  cyber-brief:
+    build: .
+    container_name: cyber-brief
+    ports:
+      - "4001:4001"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

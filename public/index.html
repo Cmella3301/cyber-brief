@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber-Brief | Threat Intel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-base: #06080b;
+            --bg-card: rgba(13, 17, 23, 0.7);
+            --border: #1f2937;
+            --text-main: #e5e7eb;
+            --text-muted: #6b7280;
+            --cyber-green: #00ff66;
+            --cyber-red: #ff3333;
+            --cyber-blue: #33bbff;
+            --cyber-alert: #ffaa00;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Fira Code', monospace;
+            background-image: 
+                linear-gradient(rgba(0, 255, 102, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 102, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--cyber-green);
+            text-shadow: 0 0 10px rgba(0,255,102,0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--cyber-blue);
+            color: var(--cyber-blue);
+            padding: 8px 16px;
+            font-family: 'Fira Code', monospace;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        .btn:hover {
+            background: rgba(51, 187, 255, 0.1);
+            box-shadow: 0 0 10px rgba(51, 187, 255, 0.4);
+        }
+
+        .btn.danger {
+            border-color: var(--text-muted);
+            color: var(--text-muted);
+        }
+
+        .btn.danger:hover {
+            border-color: var(--cyber-red);
+            color: var(--cyber-red);
+            background: rgba(255, 51, 51, 0.1);
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.4);
+        }
+
+        .incident-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .intel-card {
+            background: var(--bg-card);
+            border-left: 4px solid var(--cyber-green);
+            padding: 24px;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+            backdrop-filter: blur(5px);
+            transition: transform 0.2s;
+        }
+
+        .intel-card:hover {
+            transform: translateX(4px);
+            border-color: var(--cyber-blue);
+        }
+
+        .intel-card.alert-Card {
+            border-color: var(--cyber-alert);
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .source-tag {
+            color: var(--cyber-green);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+        }
+
+        .card-title a {
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .card-title a:hover {
+            color: var(--cyber-blue);
+            text-decoration: underline;
+        }
+
+        .snippet {
+            font-size: 14px;
+            color: #9ca3af;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            border: 1px dashed var(--border);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1 class="title">CYBER_BRIEF //</h1>
+                <div class="subtitle">GLOBAL THREAT INTELLIGENCE FEED</div>
+            </div>
+            <div>
+                <button class="btn" onclick="forceUpdate()">[ INITIATE MANUAL SWEEP ]</button>
+            </div>
+        </header>
+
+        <div class="incident-grid" id="intel-feed">
+            <div class="empty-state">ESTABLISHING SECURE CONNECTION...</div>
+        </div>
+    </div>
+
+    <script>
+        // Fetch and Render Articles
+        async function fetchArticles() {
+            try {
+                const res = await fetch('/api/articles');
+                const articles = await res.json();
+                
+                const grid = document.getElementById('intel-feed');
+                
+                if (articles.length === 0) {
+                    grid.innerHTML = '<div class="empty-state">NO UNREAD ALERTS DETECTED. ALL CLEAR.</div>';
+                    return;
+                }
+
+                grid.innerHTML = articles.map(a => {
+                    const dateStr = new Date(a.pubDate).toLocaleString();
+                    const isCISA = a.source.includes('CISA');
+                    const cssClass = isCISA ? 'alert-Card' : '';
+                    
+                    return `
+                        <div class="intel-card ${cssClass}" id="card-${a.guid}">
+                            <div class="meta">
+                                <span class="source-tag">[ SRC: ${a.source} ]</span>
+                                <span>${dateStr}</span>
+                            </div>
+                            <h3 class="card-title"><a href="${a.link}" target="_blank">${a.title}</a></h3>
+                            <div class="snippet">${a.snippet}</div>
+                            <div class="actions">
+                                <button class="btn danger" onclick="markStatus('${a.guid}', 'read')">ACKNOWLEDGE</button>
+                                <button class="btn" onclick="window.open('${a.link}', '_blank')">READ FULL</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) {
+                document.getElementById('intel-feed').innerHTML = '<div class="empty-state" style="color:var(--cyber-red)">CONNECTION FAILED // API OFFLINE</div>';
+            }
+        }
+
+        // Mark Article as Read
+        async function markStatus(guid, status) {
+            // Optimistic UI hide
+            const card = document.getElementById(`card-${guid}`);
+            if(card) {
+                card.style.opacity = '0.5';
+                card.style.transform = 'translateX(20px)';
+                setTimeout(() => card.remove(), 200);
+            }
+
+            await fetch(`/api/articles/${encodeURIComponent(guid)}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            
+            // Check if empty
+            setTimeout(() => {
+                const remaining = document.querySelectorAll('.intel-card').length;
+                if(remaining === 0) fetchArticles();
+            }, 300);
+        }
+
+        // Force RSS Update
+        async function forceUpdate() {
+            document.getElementById('intel-feed').innerHTML = '<div class="empty-state">EXECuting TACTICAL SWEEP...</div>';
+            await fetch('/api/force-update', { method: 'POST' });
+            setTimeout(fetchArticles, 1000); // give it a sec to scrape
+        }
+
+        // Init
+        fetchArticles();
+        
+        // Auto-refresh UI every 5 mins
+        setInterval(fetchArticles, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
